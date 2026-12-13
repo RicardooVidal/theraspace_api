@@ -1,11 +1,11 @@
-# Sessly API
+# Theraspace API
 
 ## Build de produção
 
 Na raiz da API:
 
 ```bash
-docker build -f Dockerfile.prod -t sessly-api:local .
+docker build -f Dockerfile.prod -t theraspace-api:local .
 ```
 
 O build instala as dependências sem os pacotes de desenvolvimento. Depois de
@@ -37,6 +37,28 @@ O Dockerfile local continua usando sua configuração de desenvolvimento.
 As migrations são uma etapa do deploy, não do build da imagem. O build não
 precisa se conectar ao banco ou ao Redis.
 
+### Permissões dos volumes
+
+O serviço `storage-init` ajusta o proprietário dos volumes público e privado
+para `www-data:www-data` e permite leitura/escrita ao proprietário e ao grupo.
+API, worker e scheduler aguardam a conclusão desse serviço. Worker e scheduler
+executam como `www-data`, assim como os processos PHP-FPM que atendem a API.
+
+Após atualizar o Compose, aplique a correção aos volumes existentes:
+
+```bash
+docker compose --env-file .env.production -f docker-compose.prod.yaml up -d --force-recreate storage-init api queue-worker scheduler
+```
+
+O serviço `storage-init` termina com status `Exited (0)` após o ajuste; isso
+é esperado. Não remova os volumes para corrigir permissões.
+
+Ao executar comandos manuais que geram arquivos, use o mesmo usuário:
+
+```bash
+docker compose --env-file .env.production -f docker-compose.prod.yaml exec --user www-data api php artisan tinker
+```
+
 ### Roteamento e autenticação
 
 Para registrar todas as categorias também em produção, configure
@@ -63,7 +85,7 @@ esses caminhos são `../api` e `../frontend`; confira-os ao montar o pacote.
 ### Aplicar o roteamento no servidor
 
 O ambiente contém `nginx/Caddyfile` e `docker-compose.caddy.yaml` com os
-aliases `sessly-api` e `sessly-frontend` na rede `proxy`.
+aliases `theraspace-api` e `theraspace-frontend` na rede `proxy`.
 
 Se o Caddy já está instalado em um Compose separado, copie o conteúdo de
 `nginx/Caddyfile` para o `Caddyfile` montado por esse serviço. O Compose

@@ -5,7 +5,7 @@
 echo "Executando testes com Xdebug habilitado para debugging..."
 
 # Ir para o diretório do docker-compose
-cd /home/ricardo/Documents/projects/mindease/mindease_environment
+cd "$(dirname "$0")/.." || exit 1
 
 # Executar testes com Xdebug habilitado
 docker compose run --rm api php \

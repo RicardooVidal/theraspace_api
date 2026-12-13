@@ -1,7 +1,7 @@
 {
-    "name": "sessly/api",
+    "name": "theraspace/api",
     "type": "project",
-    "description": "Api do projeto Sessly",
+    "description": "Api do projeto Theraspace",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
