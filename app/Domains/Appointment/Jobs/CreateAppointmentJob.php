@@ -10,6 +10,7 @@ use App\Helpers\DatabaseHelper;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Database\ModelIdentifier;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Tests\Domains\Appointment\Jobs\CreateAppointmentJobTest;
@@ -20,6 +21,7 @@ use Tests\Domains\Appointment\Jobs\CreateAppointmentJobTest;
 class CreateAppointmentJob implements ShouldQueue
 {
     use Batchable;
+    use InteractsWithQueue;
     use SerializesModels;
 
     public function __construct(
@@ -31,15 +33,32 @@ class CreateAppointmentJob implements ShouldQueue
 
     public function restoreModel(ModelIdentifier $value): Patient
     {
-        DatabaseHelper::changeSchema(schema: $this->patientTenant);
-        return Patient::query()
-            ->select(['id', 'uuid', 'day', 'type', 'value'])
-            ->findOrFail($value->id);
+        try {
+            DatabaseHelper::changeSchema(schema: $this->patientTenant);
+
+            return Patient::query()
+                ->select(['id', 'uuid', 'day', 'type', 'value'])
+                ->findOrFail($value->id);
+        } finally {
+            DatabaseHelper::changeSchema();
+        }
     }
 
     public function handle(): void
     {
-        DatabaseHelper::changeSchema(schema: $this->patientTenant);
+        try {
+            DatabaseHelper::changeSchema(schema: $this->patientTenant);
+            $this->createAppointment();
+        } finally {
+            DatabaseHelper::changeSchema();
+        }
+    }
+
+    /**
+     * @return void
+     */
+    private function createAppointment(): void
+    {
         $appointment = $this->appointmentRepository->getLastByPatient($this->patient->uuid, checkForCreate: true);
 
         if (!$appointment) {
@@ -72,7 +91,5 @@ class CreateAppointmentJob implements ShouldQueue
         Log::info(
             "Consulta do dia {$nextDate->format('d/m/Y H:i:s')} criada com sucesso para o paciente: " . $this->patient->uuid
         );
-
-        DatabaseHelper::changeSchema();
     }
 }

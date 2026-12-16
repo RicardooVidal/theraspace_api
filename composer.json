@@ -1,7 +1,7 @@
 {
-    "name": "sessly/api",
+    "name": "theraspace/api",
     "type": "project",
-    "description": "Api do projeto Sessly",
+    "description": "Api do projeto Theraspace",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
@@ -12,6 +12,7 @@
         "google/apiclient": "^2.19",
         "laravel/framework": "^11.9",
         "laravel/sanctum": "^4.0",
+        "laravel/telescope": "^5.28",
         "laravel/tinker": "^2.9",
         "phpoffice/phpspreadsheet": "^5.10",
         "phpoffice/phpword": "^1.1",

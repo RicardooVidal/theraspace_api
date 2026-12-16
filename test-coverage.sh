@@ -6,7 +6,7 @@
 echo "Verificando se o container tem PCOV instalado..."
 
 # Ir para o diretório do docker-compose
-cd /home/ricardo/Documents/projects/mindease/mindease_environment
+cd "$(dirname "$0")/.." || exit 1
 
 # Verificar se PCOV está disponível
 HAS_PCOV=$(docker compose run --rm api php -m | grep pcov || echo "")
@@ -27,5 +27,5 @@ docker compose run --rm api php \
     -d pcov.directory=/var/www/html/app \
     artisan test --coverage --coverage-html=coverage-report
 
-echo "Coverage report gerado em: mindease_api/coverage-report/"
-echo "Abra mindease_api/coverage-report/index.html no navegador para visualizar o relatório."
+echo "Coverage report gerado em: theraspace_api/coverage-report/"
+echo "Abra theraspace_api/coverage-report/index.html no navegador para visualizar o relatório."

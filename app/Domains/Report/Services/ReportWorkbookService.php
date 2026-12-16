@@ -37,7 +37,7 @@ class ReportWorkbookService
     {
         $spreadsheet = new Spreadsheet;
         $spreadsheet->getProperties()
-            ->setCreator('Sessly')
+            ->setCreator('Theraspace')
             ->setTitle('Relatório de pagamentos');
 
         $months = $this->monthsBetween(
