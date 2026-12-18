@@ -43,14 +43,26 @@ class PatientRepository
 
     public function create(PatientData $patientData): Patient
     {
-        return $this->patient->create($patientData->except('uuid')->toArray());
+        return $this->patient->create($this->patientAttributes($patientData));
     }
 
     public function update(PatientData $patientData): bool
     {
         return $this->patient
             ->where('uuid', $patientData->uuid)
-            ->update($patientData->except('uuid')->toArray());
+            ->update($this->patientAttributes($patientData));
+    }
+
+    private function patientAttributes(PatientData $patientData): array
+    {
+        $attributes = $patientData->except('uuid')->toArray();
+
+        foreach (['document', 'rg'] as $field) {
+            $value = preg_replace('/\s+/', '', DocumentHelper::removeMask($attributes[$field] ?? ''));
+            $attributes[$field] = $value !== '' ? $value : null;
+        }
+
+        return $attributes;
     }
 
     public function delete(string $uuid): void

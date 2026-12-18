@@ -33,6 +33,7 @@ class PatientData extends Data
         public ?float $value = null,
         public ?AppointmentTypeEnum $type = null,
         public ?AppointmentTimeEnum $time = null,
+        public ?string $rg = null,
     )
     {
     }
@@ -55,7 +56,7 @@ class PatientData extends Data
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
             'document' => [
-                'required',
+                'nullable',
                 'string',
                 'min:11',
                 'max:14',
@@ -63,6 +64,7 @@ class PatientData extends Data
                     ->withoutTrashed()
                     ->ignore($uuid, 'uuid')
             ],
+            'rg' => ['nullable', 'string', 'max:20'],
             'phone' => ['required', 'string', 'min:10', 'max:15'],
             'gender' => ['required', Rule::enum(GenderEnum::class)],
             'email' => ['required', 'email', 'max:100'],
@@ -87,11 +89,12 @@ class PatientData extends Data
             'name.string' => 'O nome do paciente deve ser um texto.',
             'name.min' => 'O nome do paciente deve ter pelo menos :min caracteres.',
             'name.max' => 'O nome do paciente deve ter no máximo :max caracteres.',
-            'document.required' => 'O documento do paciente é obrigatório.',
             'document.string' => 'O documento do paciente deve ser um texto.',
             'document.min' => 'O documento do paciente deve ter pelo menos :min caracteres.',
             'document.max' => 'O documento do paciente deve ter no máximo :max caracteres.',
             'document.unique' => 'Já existe um paciente cadastrado com este documento.',
+            'rg.string' => 'O RG do paciente deve ser um texto.',
+            'rg.max' => 'O RG do paciente deve ter no máximo :max caracteres.',
             'phone.required' => 'O telefone do paciente é obrigatório.',
             'phone.string' => 'O telefone do paciente deve ser um texto.',
             'phone.min' => 'O telefone do paciente deve ter pelo menos :min caracteres.',
