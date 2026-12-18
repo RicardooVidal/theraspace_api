@@ -21,6 +21,14 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string|null $document
  * @property string|null $rg
+ * @property Carbon|null $birth_date
+ * @property string|null $street
+ * @property string|null $number
+ * @property string|null $complement
+ * @property string|null $neighborhood
+ * @property string|null $postal_code
+ * @property string|null $city
+ * @property string|null $state
  * @property bool $active
  * @property bool $create_appointments
  * @property bool $notify_appointment
@@ -47,6 +55,14 @@ class Patient extends Model
         'name',
         'document',
         'rg',
+        'birth_date',
+        'street',
+        'number',
+        'complement',
+        'neighborhood',
+        'postal_code',
+        'city',
+        'state',
         'active',
         'create_appointments',
         'notify_appointment',
@@ -67,6 +83,7 @@ class Patient extends Model
             'type' => AppointmentTypeEnum::class,
             'time' => AppointmentTimeEnum::class,
             'value' => 'float',
+            'birth_date' => 'date:Y-m-d',
         ];
     }
 

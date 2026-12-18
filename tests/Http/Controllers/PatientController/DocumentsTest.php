@@ -91,4 +91,101 @@ class DocumentsTest extends TestCase
             'rg' => str_repeat('1', 21),
         ])->assertUnprocessable()->assertJsonValidationErrors('rg');
     }
+
+    #[Test]
+    #[TestDox('Cadastra, consulta e edita nascimento e endereço em campos próprios')]
+    public function salvaNascimentoEEndereco(): void
+    {
+        $this->login();
+        $address = [
+            'street' => 'Rua Exemplo',
+            'number' => '100A',
+            'complement' => 'Apartamento 103',
+            'neighborhood' => 'Centro',
+            'postal_code' => '01234-567',
+            'city' => 'Porto Alegre',
+            'state' => 'RS',
+        ];
+        $data = [...$this->parametros(), 'birth_date' => '1996-07-14', ...$address];
+
+        $response = $this->postJson(route('patient.store'), $data)
+            ->assertCreated()
+            ->assertJsonPath('data.birth_date', $data['birth_date']);
+        foreach ($address as $field => $value) {
+            $response->assertJsonPath('data.'.$field, $field === 'postal_code' ? '01234567' : $value);
+        }
+        $uuid = $response->json('data.uuid');
+
+        $show = $this->getJson(route('patient.show', ['patient' => $uuid]))
+            ->assertOk()
+            ->assertJsonPath('data.birth_date', $data['birth_date']);
+        foreach ($address as $field => $value) {
+            $show->assertJsonPath('data.'.$field, $field === 'postal_code' ? '01234567' : $value);
+        }
+
+        $this->putJson(route('patient.update'), [...$data, 'uuid' => $uuid, 'birth_date' => '1995-03-01', 'street' => 'Nova rua', 'number' => 'S/N'])
+            ->assertOk()
+            ->assertJsonPath('data.birth_date', '1995-03-01')
+            ->assertJsonPath('data.street', 'Nova rua')
+            ->assertJsonPath('data.number', 'S/N');
+
+        $patient = Patient::where('uuid', $uuid)->firstOrFail();
+        $this->assertSame('1995-03-01', $patient->birth_date->format('Y-m-d'));
+        $this->assertSame('Nova rua', $patient->street);
+        $this->assertSame('S/N', $patient->number);
+        $this->assertSame('01234567', $patient->postal_code);
+
+        $emptyAddress = array_fill_keys(array_keys($address), '');
+        $cleared = $this->putJson(route('patient.update'), [...$data, 'uuid' => $uuid, 'birth_date' => '', ...$emptyAddress])
+            ->assertOk()
+            ->assertJsonPath('data.birth_date', null);
+        $this->assertNull($patient->fresh()->birth_date);
+        foreach ($emptyAddress as $field => $value) {
+            $cleared->assertJsonPath('data.'.$field, null);
+            $this->assertNull($patient->fresh()->getAttribute($field));
+        }
+    }
+
+    #[Test]
+    #[TestDox('Nascimento e endereço continuam opcionais')]
+    public function permiteSemNascimentoEEndereco(): void
+    {
+        $this->login();
+        $response = $this->postJson(route('patient.store'), $this->parametros())
+            ->assertCreated()
+            ->assertJsonPath('data.birth_date', null);
+        foreach (['street', 'number', 'complement', 'neighborhood', 'postal_code', 'city', 'state'] as $field) {
+            $response->assertJsonPath('data.'.$field, null);
+        }
+    }
+
+    #[Test]
+    #[TestDox('Rejeita data de nascimento e endereço inválidos')]
+    #[DataProvider('nascimentoEnderecoInvalidos')]
+    public function validaNascimentoEEndereco(string $field, mixed $value): void
+    {
+        $this->login();
+        $this->postJson(route('patient.store'), [...$this->parametros(), $field => $value])
+            ->assertUnprocessable()->assertJsonValidationErrors($field);
+    }
+
+    public static function nascimentoEnderecoInvalidos(): array
+    {
+        return [
+            'data inexistente' => ['birth_date', '2000-02-30'],
+            'formato inválido' => ['birth_date', '14/07/1996'],
+            'data futura' => ['birth_date', '2999-01-01'],
+            'logradouro longo' => ['street', str_repeat('a', 256)],
+            'logradouro inválido' => ['street', ['rua' => 'Exemplo']],
+            'número longo' => ['number', str_repeat('1', 21)],
+            'complemento longo' => ['complement', str_repeat('a', 256)],
+            'bairro longo' => ['neighborhood', str_repeat('a', 101)],
+            'cidade longa' => ['city', str_repeat('a', 101)],
+            'CEP curto' => ['postal_code', '1234567'],
+            'CEP longo' => ['postal_code', '123456789'],
+            'CEP com letras' => ['postal_code', '01234-ABC'],
+            'UF inexistente' => ['state', 'XX'],
+            'UF por extenso' => ['state', 'Rio Grande do Sul'],
+        ];
+    }
 }
