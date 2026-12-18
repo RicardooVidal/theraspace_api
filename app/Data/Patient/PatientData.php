@@ -9,7 +9,6 @@ use App\Enums\GenderEnum;
 use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Attributes\FromRouteParameterProperty;
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
@@ -27,13 +26,21 @@ class PatientData extends Data
         public ?int $day = null,
         public ?string $email = null,
         public ?bool $active = null,
-        public ?bool $create_appointments = null,
-        public ?bool $notify_appointment = null,
+        public ?bool $createAppointments = null,
+        public ?bool $notifyAppointment = null,
         public ?string $notes = null,
         public ?float $value = null,
         public ?AppointmentTypeEnum $type = null,
         public ?AppointmentTimeEnum $time = null,
         public ?string $rg = null,
+        public ?string $birthDate = null,
+        public ?string $street = null,
+        public ?string $number = null,
+        public ?string $complement = null,
+        public ?string $neighborhood = null,
+        public ?string $postalCode = null,
+        public ?string $city = null,
+        public ?string $state = null,
     )
     {
     }
@@ -65,6 +72,18 @@ class PatientData extends Data
                     ->ignore($uuid, 'uuid')
             ],
             'rg' => ['nullable', 'string', 'max:20'],
+            'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'street' => ['nullable', 'string', 'max:255'],
+            'number' => ['nullable', 'string', 'max:20'],
+            'complement' => ['nullable', 'string', 'max:255'],
+            'neighborhood' => ['nullable', 'string', 'max:100'],
+            'postal_code' => ['nullable', 'string', 'regex:/^\d{5}-?\d{3}$/'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', Rule::in([
+                'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
+                'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
+                'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+            ])],
             'phone' => ['required', 'string', 'min:10', 'max:15'],
             'gender' => ['required', Rule::enum(GenderEnum::class)],
             'email' => ['required', 'email', 'max:100'],
@@ -94,6 +113,21 @@ class PatientData extends Data
             'document.max' => 'O documento do paciente deve ter no máximo :max caracteres.',
             'document.unique' => 'Já existe um paciente cadastrado com este documento.',
             'rg.string' => 'O RG do paciente deve ser um texto.',
+            'birth_date.date_format' => 'Informe uma data de nascimento válida no formato AAAA-MM-DD.',
+            'birth_date.before_or_equal' => 'A data de nascimento não pode estar no futuro.',
+            'street.string' => 'O logradouro deve ser um texto.',
+            'street.max' => 'O logradouro deve ter no máximo :max caracteres.',
+            'number.string' => 'O número deve ser um texto.',
+            'number.max' => 'O número deve ter no máximo :max caracteres.',
+            'complement.string' => 'O complemento deve ser um texto.',
+            'complement.max' => 'O complemento deve ter no máximo :max caracteres.',
+            'neighborhood.string' => 'O bairro deve ser um texto.',
+            'neighborhood.max' => 'O bairro deve ter no máximo :max caracteres.',
+            'postal_code.string' => 'O CEP deve ser um texto.',
+            'postal_code.regex' => 'Informe um CEP com 8 dígitos, no formato 00000-000.',
+            'city.string' => 'A cidade deve ser um texto.',
+            'city.max' => 'A cidade deve ter no máximo :max caracteres.',
+            'state.in' => 'Selecione uma UF brasileira válida.',
             'rg.max' => 'O RG do paciente deve ter no máximo :max caracteres.',
             'phone.required' => 'O telefone do paciente é obrigatório.',
             'phone.string' => 'O telefone do paciente deve ser um texto.',

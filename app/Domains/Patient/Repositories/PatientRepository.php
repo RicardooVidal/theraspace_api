@@ -57,7 +57,7 @@ class PatientRepository
     {
         $attributes = $patientData->except('uuid')->toArray();
 
-        foreach (['document', 'rg'] as $field) {
+        foreach (['document', 'rg', 'postal_code'] as $field) {
             $value = preg_replace('/\s+/', '', DocumentHelper::removeMask($attributes[$field] ?? ''));
             $attributes[$field] = $value !== '' ? $value : null;
         }
