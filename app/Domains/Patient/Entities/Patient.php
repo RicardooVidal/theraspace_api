@@ -19,7 +19,8 @@ use Illuminate\Support\Carbon;
  * @property-read int $id
  * @property string $uuid
  * @property string $name
- * @property string $document
+ * @property string|null $document
+ * @property string|null $rg
  * @property bool $active
  * @property bool $create_appointments
  * @property bool $notify_appointment
@@ -45,6 +46,7 @@ class Patient extends Model
     protected $fillable = [
         'name',
         'document',
+        'rg',
         'active',
         'create_appointments',
         'notify_appointment',
