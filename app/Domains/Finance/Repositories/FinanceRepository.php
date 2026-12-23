@@ -52,6 +52,14 @@ class FinanceRepository
             ->sum(DB::raw('COALESCE(appointments.value, patients.value, 0)'));
     }
 
+    public function sumPendingReceivedValue(Carbon $startsAt, Carbon $endsAt): float
+    {
+        return (float) $this->queryForPeriod($startsAt, $endsAt)
+            ->join('patients', 'patients.id', '=', 'appointments.patient_id')
+            ->where('appointments.presence', PresenceEnum::PENDING_RECEIVED)
+            ->sum(DB::raw('COALESCE(appointments.value, patients.value, 0)'));
+    }
+
     private function queryForPeriod(Carbon $startsAt, Carbon $endsAt): Builder
     {
         return $this->appointment->newQuery()

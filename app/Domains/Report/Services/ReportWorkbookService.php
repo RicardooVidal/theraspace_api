@@ -245,6 +245,7 @@ class ReportWorkbookService
             $presence === 'present' && $effectiveValue <= 0 => 'QUINZENAL',
             $presence === 'present' => 'OK',
             $presence === 'present_to_receive' => 'A RECEBER',
+            $presence === 'pending_received' => 'PENDENTE - RECEBIDO',
             $presence === 'absent' => 'FALTA',
             default => 'PENDENTE',
         };

@@ -141,6 +141,22 @@ class SummaryTest extends TestCase
             ->assertJsonPath('data.today.attendance_rate', 66.67);
     }
 
+    #[Test, TestDox('Inclui sessões pagas antecipadas nas pendências e próximos atendimentos')]
+    public function pendenteRecebidoNaoContaComoPresenca(): void
+    {
+        $patient = Patient::factory()->create();
+        $appointment = $this->criarConsulta($patient, PresenceEnum::PENDING_RECEIVED, '2026-10-15 15:00:00');
+        $this->login();
+
+        $this->getJson($this->rota())->assertOk()
+            ->assertJsonPath('data.today.pending_count', 1)
+            ->assertJsonPath('data.today.present_count', 0)
+            ->assertJsonPath('data.week.pending_count', 1)
+            ->assertJsonPath('data.today.attendance_rate', 0)
+            ->assertJsonPath('data.next_appointments.0.uuid', $appointment->uuid)
+            ->assertJsonPath('data.next_appointments.0.presence', 'pending_received');
+    }
+
     #[Test, TestDox('Deve retornar zeros quando nao houver dados')]
     public function resumoVazio(): void
     {

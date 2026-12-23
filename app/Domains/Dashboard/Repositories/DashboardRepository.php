@@ -76,7 +76,7 @@ class DashboardRepository
         return $this->appointment->newQuery()
             ->with('patient:id,uuid,name')
             ->whereBetween('date', [$startsAt, $endsAt])
-            ->where('presence', PresenceEnum::PENDING)
+            ->whereIn('presence', PresenceEnum::pendingStatuses())
             ->orderBy('date')
             ->limit($limit)
             ->get();

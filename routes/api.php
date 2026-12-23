@@ -81,6 +81,8 @@ Route::middleware([CheckSchema::class, 'auth:sanctum'])->group(function () {
 
     Route::resource('appointment', AppointmentController::class)->except(['update']);
     Route::put('appointment', [AppointmentController::class, 'update'])->name('appointment.update');
+    Route::patch('appointment/{uuid}/attendance', [AppointmentController::class, 'updateAttendance'])
+        ->whereUuid('uuid')->name('appointment.attendance');
 
     Route::get('/medical-record/get-by-patient/{uuid}', [MedicalRecordController::class, 'getMedicalRecord'])
         ->whereUuid('uuid')

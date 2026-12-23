@@ -82,6 +82,10 @@ class DashboardService
             $startsAt,
             $endsAt,
             PresenceEnum::PENDING,
+        ) + $this->dashboardRepository->countAppointmentsByPresence(
+            $startsAt,
+            $endsAt,
+            PresenceEnum::PENDING_RECEIVED,
         );
         $absentCount = $this->dashboardRepository->countAppointmentsByPresence(
             $startsAt,

@@ -9,9 +9,8 @@ use App\Domains\Appointment\Entities\Contract;
 use App\Domains\Patient\Entities\Patient;
 use App\Enums\PresenceEnum;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use staabm\SideEffectsDetector\SideEffect;
+use Illuminate\Support\Facades\DB;
 
 class AppointmentRepository
 {
@@ -93,5 +92,20 @@ class AppointmentRepository
         $appointment = $this->appointment->where('uuid', $uuid)->firstOrFail();
 
         $appointment->delete();
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function updateAttendance(string $uuid, bool $attended, ?bool $paid = null): Appointment
+    {
+        return DB::transaction(function () use ($uuid, $attended, $paid) {
+            $appointment = $this->appointment->newQuery()
+                ->where('uuid', $uuid)->lockForUpdate()->firstOrFail();
+            $appointment->presence = $appointment->presence->withAttendance($attended, $paid);
+            $appointment->save();
+
+            return $appointment;
+        });
     }
 }

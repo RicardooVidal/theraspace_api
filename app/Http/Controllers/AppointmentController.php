@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Data\Appointment\AppointmentData;
+use App\Data\Appointment\AppointmentAttendanceData;
 use App\Data\Appointment\IndexAppointmentData;
 use App\Domains\Appointment\Services\AppointmentService;
 use App\Domains\Patient\Entities\Patient;
@@ -62,5 +63,10 @@ class AppointmentController extends Controller
         $this->appointmentService->delete($uuid);
 
         return response()->noContent();
+    }
+
+    public function updateAttendance(string $uuid, AppointmentAttendanceData $request): AppointmentData
+    {
+        return $this->appointmentService->updateAttendance($uuid, $request->attended, $request->paid)->wrap('data');
     }
 }
