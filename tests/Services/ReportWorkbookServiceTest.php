@@ -65,6 +65,12 @@ class ReportWorkbookServiceTest extends TestCase
                         'presence' => 'present',
                         'notes' => 'Sessão incluída',
                     ],
+                    [
+                        'date' => '2026-01-28',
+                        'effective_value' => 40.0,
+                        'presence' => 'pending_received',
+                        'notes' => null,
+                    ],
                 ],
             ],
         ]);
@@ -75,7 +81,7 @@ class ReportWorkbookServiceTest extends TestCase
         $this->assertSame('Janeiro.26', $sheet->getTitle());
         $this->assertSame('PAGAMENTOS', $sheet->getCell('A1')->getValue());
         $this->assertSame('TOTAL', $sheet->getCell('A2')->getValue());
-        $this->assertSame('190.00', $sheet->getCell('B2')->getFormattedValue());
+        $this->assertSame('230.00', $sheet->getCell('B2')->getFormattedValue());
         $this->assertSame('Paciente Teste', $sheet->getCell('A3')->getValue());
         $this->assertSame('Data', $sheet->getCell('A4')->getValue());
         $this->assertSame('Valor', $sheet->getCell('A5')->getValue());
@@ -89,6 +95,7 @@ class ReportWorkbookServiceTest extends TestCase
         $this->assertSame('FALTA', $sheet->getCell('E6')->getValue());
         $this->assertSame('PENDENTE', $sheet->getCell('F6')->getValue());
         $this->assertSame('QUINZENAL - Sessão incluída', $sheet->getCell('G6')->getValue());
+        $this->assertSame('PENDENTE - RECEBIDO', $sheet->getCell('H6')->getValue());
     }
 
     #[Test, TestDox('Deve gerar planilha vazia com mensagem quando não houver pacientes')]

@@ -44,6 +44,7 @@ class FinanceService
             attendanceRate: $attendanceBase > 0
                 ? round(($appointmentsCount / $attendanceBase) * 100, 2)
                 : 0.0,
+            pendingReceivedAmount: round($this->financeRepository->sumPendingReceivedValue($startsAt, $endsAt), 2),
         );
     }
 }

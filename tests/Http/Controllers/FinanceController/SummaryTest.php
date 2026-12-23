@@ -99,6 +99,56 @@ class SummaryTest extends TestCase
             ->assertJsonPath('data.attendance_rate', 80);
     }
 
+    #[Test, TestDox('Separa pagamentos antecipados sem contar presença ou alterar ticket médio')]
+    public function separaPendentesRecebidos(): void
+    {
+        $patient = Patient::factory()->create(['value' => 100.0]);
+        $this->criarConsulta($patient, PresenceEnum::PRESENT, '2026-10-12 09:00:00', 50.0);
+        $this->criarConsulta($patient, PresenceEnum::PRESENT_TO_RECEIVE, '2026-10-13 09:00:00', 150.0);
+        $this->criarConsulta($patient, PresenceEnum::PENDING_RECEIVED, '2026-10-14 09:00:00', 80.0);
+        $this->criarConsulta($patient, PresenceEnum::PENDING_RECEIVED, '2026-10-15 09:00:00', null);
+        $this->criarConsulta($patient, PresenceEnum::PENDING_RECEIVED, '2026-10-16 09:00:00', 0.0);
+        $this->criarConsulta($patient, PresenceEnum::PENDING, '2026-10-17 09:00:00', 999.0);
+        $this->criarConsulta($patient, PresenceEnum::PENDING_RECEIVED, '2026-09-30 09:00:00', 999.0);
+        $this->login();
+
+        foreach (['week', 'month'] as $period) {
+            $this->getJson($this->rota().'?period='.$period)
+                ->assertOk()
+                ->assertJsonPath('data.paid_amount', 50)
+                ->assertJsonPath('data.pending_received_amount', 180)
+                ->assertJsonPath('data.receivable_amount', 150)
+                ->assertJsonPath('data.appointments_count', 2)
+                ->assertJsonPath('data.patients_count', 1)
+                ->assertJsonPath('data.average_ticket', 100)
+                ->assertJsonPath('data.attendance_rate', 100);
+        }
+    }
+
+    #[Test, TestDox('Confirmar e desmarcar presença transfere valores entre os cards sem duplicar recebimentos')]
+    public function presencaTransfereRecebimento(): void
+    {
+        $patient = Patient::factory()->create();
+        $appointment = $this->criarConsulta($patient, PresenceEnum::PENDING_RECEIVED, '2026-10-14 09:00:00', 80.0);
+        $this->login();
+        $url = route('appointment.attendance', ['uuid' => $appointment->uuid]);
+
+        $this->getJson($this->rota())->assertOk()
+            ->assertJsonPath('data.pending_received_amount', 80)
+            ->assertJsonPath('data.paid_amount', 0)
+            ->assertJsonPath('data.appointments_count', 0);
+        $this->patchJson($url, ['attended' => true, 'paid' => true])->assertOk();
+        $this->getJson($this->rota())->assertOk()
+            ->assertJsonPath('data.pending_received_amount', 0)
+            ->assertJsonPath('data.paid_amount', 80)
+            ->assertJsonPath('data.appointments_count', 1);
+        $this->patchJson($url, ['attended' => false])->assertOk();
+        $this->getJson($this->rota())->assertOk()
+            ->assertJsonPath('data.pending_received_amount', 80)
+            ->assertJsonPath('data.paid_amount', 0)
+            ->assertJsonPath('data.appointments_count', 0);
+    }
+
     #[Test, TestDox('Deve resumir a semana de segunda a domingo')]
     public function resumoSemanal(): void
     {

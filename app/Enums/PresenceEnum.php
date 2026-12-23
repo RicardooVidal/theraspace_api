@@ -12,7 +12,10 @@ enum PresenceEnum: string
     #[Description('Pendente')]
     case PENDING = 'pending';
 
-    #[Description('Presente')]
+    #[Description('Pendente - recebido')]
+    case PENDING_RECEIVED = 'pending_received';
+
+    #[Description('Presente - recebido')]
     case PRESENT = 'present';
 
     #[Description('Presente - A receber')]
@@ -27,6 +30,20 @@ enum PresenceEnum: string
             self::PRESENT,
             self::PRESENT_TO_RECEIVE,
         ];
+    }
+
+    public static function pendingStatuses(): array
+    {
+        return [self::PENDING, self::PENDING_RECEIVED];
+    }
+
+    public function withAttendance(bool $attended, ?bool $paid = null): self
+    {
+        $received = in_array($this, [self::PRESENT, self::PENDING_RECEIVED], true);
+
+        return $attended
+            ? (($paid ?? $received) ? self::PRESENT : self::PRESENT_TO_RECEIVE)
+            : ($received ? self::PENDING_RECEIVED : self::PENDING);
     }
 
     public static function statusForCreateNewAppointmentAutomatically(): array

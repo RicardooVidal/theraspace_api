@@ -22,5 +22,6 @@ class FinanceSummaryData extends Data
         public int $patientsCount,
         public int $absencesCount,
         public float $attendanceRate,
+        public float $pendingReceivedAmount = 0.0,
     ) {}
 }

@@ -33,6 +33,16 @@ class AppointmentService
     }
 
     /**
+     * @throws \Throwable
+     */
+    public function updateAttendance(string $uuid, bool $attended, ?bool $paid = null): AppointmentData
+    {
+        $appointment = $this->appointmentRepository->updateAttendance($uuid, $attended, $paid);
+
+        return AppointmentData::fromModel($appointment->load('patient:id,uuid,name,time,type'));
+    }
+
+    /**
      * @throws Exception
      * @throws \PhpOffice\PhpWord\Exception\Exception
      */
